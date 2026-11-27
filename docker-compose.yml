@@ -1,0 +1,53 @@
+services:
+  catalogue:
+    build: ./services/catalogue
+    container_name: pme-catalogue
+    ports:
+      - "5001:5001"
+    environment:
+      - CATALOGUE_DATA_FILE=/data/products.json
+    volumes:
+      - catalogue_data:/data
+    networks:
+      - pme_net
+    restart: unless-stopped
+
+  commandes:
+    build: ./services/commandes
+    container_name: pme-commandes
+    ports:
+      - "5002:5002"
+    environment:
+      - ORDERS_DATA_FILE=/data/orders.json
+      - CATALOGUE_URL=http://catalogue:5001
+      - NOTIFICATIONS_URL=http://notifications:5003
+    volumes:
+      - commandes_data:/data
+    depends_on:
+      - catalogue
+      - notifications
+    networks:
+      - pme_net
+    restart: unless-stopped
+
+  notifications:
+    build: ./services/notifications
+    container_name: pme-notifications
+    ports:
+      - "5003:5003"
+    environment:
+      - NOTIF_DATA_FILE=/data/notifications.json
+    volumes:
+      - notifications_data:/data
+    networks:
+      - pme_net
+    restart: unless-stopped
+
+volumes:
+  catalogue_data:
+  commandes_data:
+  notifications_data:
+
+networks:
+  pme_net:
+    driver: bridge
